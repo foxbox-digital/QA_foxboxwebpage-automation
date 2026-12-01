@@ -84,9 +84,59 @@ const BLOCKED_HOSTS = [
   { key: 'foxbox-staging', label: 'staging.foxbox.com', origin: 'https://staging.foxbox.com' },
 ];
 
-// A bare `Disallow: /` — the FOX2-154 failure. Must not match `Disallow: /studio`
-// or any other scoped rule, so the line has to end right after the slash.
-const BLANKET_DISALLOW = /^\s*Disallow:\s*\/\s*$/im;
+/**
+ * Returns true if `body` contains a `Disallow: /` rule under a `User-agent: *` group.
+ *
+ * A per-bot `Disallow: /` (e.g. blocking GPTBot or ClaudeBot) is not a blanket
+ * disallow — it does not affect Googlebot or regular search crawlers. The previous
+ * regex fired on any `Disallow: /` line regardless of which user-agent block it
+ * appeared in, producing false positives on sites using Cloudflare's Content Signals
+ * format, which issues scoped `Disallow: /` entries for dozens of AI training bots
+ * while keeping `User-agent: *` open.
+ */
+function hasBlanketDisallow(body) {
+  let currentGroupHasStar = false;
+  let inRuleSection = false;
+
+  for (const raw of body.split('\n')) {
+    const line = raw.trim();
+
+    if (line === '') {
+      currentGroupHasStar = false;
+      inRuleSection = false;
+      continue;
+    }
+
+    if (line.startsWith('#')) continue;
+
+    if (/^user-agent:/i.test(line)) {
+      const agent = line.slice('user-agent:'.length).trim();
+      if (inRuleSection) {
+        // New group starting without a blank-line separator.
+        currentGroupHasStar = agent === '*';
+        inRuleSection = false;
+      } else if (agent === '*') {
+        currentGroupHasStar = true;
+      }
+      continue;
+    }
+
+    if (/^disallow:/i.test(line)) {
+      inRuleSection = true;
+      const path = line.slice('disallow:'.length).trim();
+      if (path === '/' && currentGroupHasStar) return true;
+      continue;
+    }
+
+    if (/^allow:/i.test(line)) {
+      inRuleSection = true;
+    }
+    // Other directives (Sitemap:, Content-Signal:, Crawl-delay:, etc.) don't
+    // affect group tracking.
+  }
+
+  return false;
+}
 const ALLOW_ROOT = /^\s*Allow:\s*\/\s*$/im;
 const SITEMAP_LINE = /^\s*Sitemap:\s*(\S+)/im;
 
@@ -212,7 +262,7 @@ async function checkSite(site) {
   }
 
   // THE check. Everything else in this file is secondary to this line.
-  const blanket = BLANKET_DISALLOW.test(body);
+  const blanket = hasBlanketDisallow(body);
   add(
     'robots.txt has NO blanket "Disallow: /"',
     !blanket,
@@ -306,7 +356,7 @@ async function checkBlockedHost(host) {
   try {
     const res = await req(`${host.origin}/robots.txt`);
     const body = await res.text();
-    const blocked = BLANKET_DISALLOW.test(body);
+    const blocked = hasBlanketDisallow(body);
     add(
       'robots.txt DOES block crawlers',
       blocked,
