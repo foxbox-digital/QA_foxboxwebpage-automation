@@ -12,10 +12,10 @@ class BlogArticlePage extends BasePage {
 
     // Table block — rendered by <Table> component (FOX2-236)
     // Wrapper: <div role="region" aria-label="Table" tabIndex={0}>  (overflow-x: auto)
-    this.tableRegion = page.locator('[role="region"][aria-label="Table"]');
-    this.tableElement = page.locator('[role="region"][aria-label="Table"] table');
-    this.tableHeaderCells = page.locator('[role="region"][aria-label="Table"] th[scope="col"]');
-    this.tableDataCells = page.locator('[role="region"][aria-label="Table"] td');
+    this.tableRegion = page.locator('[role="region"][aria-label="Table"]').first();
+    this.tableElement = page.locator('[role="region"][aria-label="Table"] table').first();
+    this.tableHeaderCells = page.locator('[role="region"][aria-label="Table"]').first().locator('th[scope="col"]');
+    this.tableDataCells = page.locator('[role="region"][aria-label="Table"]').first().locator('td');
   }
 
   async open(slug) {
