@@ -3,6 +3,7 @@ const HomePage = require('../pages/home.page');
 const AiAssessmentPage = require('../pages/ai-assessment.page');
 const AboutPage = require('../pages/about.page');
 const BlogPage = require('../pages/blog.page');
+const BlogArticlePage = require('../pages/blog-article.page');
 const CaseStudiesPage = require('../pages/case-studies.page');
 const CaseStudyDetailPage = require('../pages/case-study-detail.page');
 const ContactPage = require('../pages/contact.page');
@@ -38,6 +39,20 @@ const test = base.extend({
     await blogPage.open();
     await page.addStyleTag({ content: iframeStyle });
     await use(blogPage);
+  },
+
+  // Opens the "Estimate the Decisions, Not the Code" post — first use of the Table block (FOX2-236)
+  blogTablePostPage: async ({ page }, use) => {
+    const blogArticlePage = new BlogArticlePage(page);
+    await blogArticlePage.open('estimate-the-decisions-not-the-code');
+    await page.addStyleTag({ content: iframeStyle });
+    await use(blogArticlePage);
+  },
+
+  // Generic blog article fixture — call open(slug) inside the test
+  blogArticlePage: async ({ page }, use) => {
+    const blogArticlePage = new BlogArticlePage(page);
+    await use(blogArticlePage);
   },
 
   caseStudiesPage: async ({ page }, use) => {
