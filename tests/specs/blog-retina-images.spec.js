@@ -131,9 +131,7 @@ test.describe('SC47 - Blog Retina Images (FOX2-237)', () => {
   // ── Article hero image ──────────────────────────────────────────────────────
 
   test('SC47-TC06 - Article hero image loads without errors', async ({ page }) => {
-    await page.goto('/blog');
-    await page.waitForLoadState('load');
-    await page.locator('article a[href^="/blog/"]').first().click();
+    await page.goto('/blog/still-aiming-for-indispensable');
     await page.waitForLoadState('load');
 
     const heroImg = page.locator('main img').first();
@@ -145,21 +143,29 @@ test.describe('SC47 - Blog Retina Images (FOX2-237)', () => {
     expect(loaded, 'Article hero image failed to load').toBe(true);
   });
 
-  test('SC47-TC07 - Article hero image requests a 2x (≥1920px) source from Sanity', async ({ page }) => {
-    // Hero display is ~77vw at desktop; fix requests w=1920 for clean 2x delivery.
-    await page.goto('/blog');
-    await page.waitForLoadState('load');
-    await page.locator('article a[href^="/blog/"]').first().click();
-    await page.waitForLoadState('load');
+  test('SC47-TC07 - Article hero image requests a 2x (≥1920px) source from Sanity', async ({ browser }) => {
+    // Use deviceScaleFactor:2 so the browser picks the 2x srcset entry.
+    // On a 1x 1440px viewport the browser selects ~1600px; at 2x it needs ~2880px
+    // so it picks the 1920px entry — which is the highest available for the hero.
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 900 },
+      deviceScaleFactor: 2,
+    });
+    const p = await context.newPage();
 
-    const heroImg = page.locator('main img').first();
+    await p.goto('/blog/still-aiming-for-indispensable');
+    await p.waitForLoadState('load');
+
+    const heroImg = p.locator('main img').first();
     await expect(heroImg).toBeVisible();
 
-    const srcset = await heroImg.getAttribute('srcset');
-    expect(srcset, 'Article hero image has no srcset').toBeTruthy();
+    // currentSrc is what the browser actually chose from the srcset at 2x DPR
+    const currentSrc = await heroImg.evaluate(img => img.currentSrc);
+    expect(currentSrc, 'Hero image currentSrc is empty').toBeTruthy();
 
-    const sanityUrl = decodeSanityUrlFromSrcset(srcset);
-    expect(sanityUrl).toContain('cdn.sanity.io');
+    const qs = currentSrc.includes('?') ? currentSrc.split('?')[1] : '';
+    const sanityUrl = decodeURIComponent(new URLSearchParams(qs).get('url') || '');
+    expect(sanityUrl, 'Could not decode Sanity URL from currentSrc').toContain('cdn.sanity.io');
 
     const match = sanityUrl.match(/[?&]w=(\d+)/);
     const sanityWidth = match ? parseInt(match[1]) : 0;
@@ -167,12 +173,12 @@ test.describe('SC47 - Blog Retina Images (FOX2-237)', () => {
       sanityWidth,
       `Sanity source width for article hero is ${sanityWidth}px — expected ≥1920px for 2x Retina`
     ).toBeGreaterThanOrEqual(1920);
+
+    await context.close();
   });
 
   test('SC47-TC08 - Article hero image has a responsive srcset', async ({ page }) => {
-    await page.goto('/blog');
-    await page.waitForLoadState('load');
-    await page.locator('article a[href^="/blog/"]').first().click();
+    await page.goto('/blog/still-aiming-for-indispensable');
     await page.waitForLoadState('load');
 
     const srcset = await page.locator('main img').first().getAttribute('srcset');
