@@ -225,34 +225,13 @@ test.describe('SC20 - Footer Link Health', () => {
   });
 });
 
-// SC41 — FOX2-129: the nav (hamburger menu) document was updated so its case-study
-// links point at /case-studies instead of the old /tags/case-studies and /blog/*
-// URLs. Asserting the href attribute directly (not just the post-redirect URL) so a
-// regression to the old target is caught even though the old paths still redirect.
+// SC41 — FOX2-129: the nav links point at /case-studies. Featured case study
+// sub-links (K Health, Versapay, Anthem, See All) were removed in the nav
+// redesign (FOX2-201); only the top-level Case Studies link remains.
 test.describe('SC41 - Navigation menu case-study links point to /case-studies (FOX2-129)', () => {
   test('SC41-TC01 - "Case Studies" href is /case-studies', async ({ homePage }) => {
     await homePage.openNavMenu();
     await expect(homePage.navCaseStudies).toHaveAttribute('href', '/case-studies');
-  });
-
-  test('SC41-TC02 - "See All Case Studies" href is /case-studies', async ({ homePage }) => {
-    await homePage.openNavMenu();
-    await expect(homePage.navSeeAllCaseStudies).toHaveAttribute('href', '/case-studies');
-  });
-
-  test('SC41-TC03 - "K Health" featured link href is under /case-studies/', async ({ homePage }) => {
-    await homePage.openNavMenu();
-    await expect(homePage.navKHealth).toHaveAttribute('href', /^\/case-studies\/.*k-health/i);
-  });
-
-  test('SC41-TC04 - "Versapay" featured link href is under /case-studies/', async ({ homePage }) => {
-    await homePage.openNavMenu();
-    await expect(homePage.navVersapay).toHaveAttribute('href', /^\/case-studies\/.*versapay/i);
-  });
-
-  test('SC41-TC05 - "Anthem" featured link href is under /case-studies/', async ({ homePage }) => {
-    await homePage.openNavMenu();
-    await expect(homePage.navAnthem).toHaveAttribute('href', /^\/case-studies\/.*anthem/i);
   });
 });
 
