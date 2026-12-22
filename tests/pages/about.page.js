@@ -5,10 +5,8 @@ class AboutPage extends BasePage {
     super(page);
 
     // Hero section
-    this.heroHeading = page.getByText(
-      'Foxbox creates digital products that become indispensable for your business and your customers.'
-    );
-    this.heroSubheading = page.getByText('Staples for them. Growth engines for you.');
+    this.heroHeading = page.getByRole('heading', { name: /Aim for indispensable/i });
+    this.heroSubheading = page.getByText(/digital product agency/i).first();
 
     // Section headings
     this.whoWeAreHeading = page.getByText('WHO WE ARE');
