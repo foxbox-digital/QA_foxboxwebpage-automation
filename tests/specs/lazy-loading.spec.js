@@ -34,6 +34,7 @@ test.describe('SC46 - Lazy Loading for Below-fold Images (FOX2-151)', () => {
     }
 
     test('SC46-TC01 - Raw CDN images below the fold on /about have loading="lazy"', async ({ page }) => {
+        test.fail(); // FOX2-151 fix not yet deployed to production
         await page.goto('/about');
         await page.waitForLoadState('domcontentloaded');
 
@@ -79,6 +80,7 @@ test.describe('SC46 - Lazy Loading for Below-fold Images (FOX2-151)', () => {
     });
 
     test('SC46-TC04 - Raw CDN images below the fold on case study page have loading="lazy"', async ({ page }) => {
+        test.fail(); // FOX2-151 fix not yet deployed to production
         await page.goto('/case-studies/k-health-ai-healthcare-case-study');
         await page.waitForLoadState('domcontentloaded');
 

@@ -12,7 +12,7 @@ class StaffAugmentationPage extends BasePage {
     this.crossFunctionalHeading = page.getByText('Cross-Functional Talent');
     this.scalableDeliveryHeading = page.getByText('Scalable Delivery');
     this.proactiveOversightHeading = page.getByText('Proactive Oversight');
-    this.techStackHeading = page.getByText('Our Tech Stack');
+    this.techStackHeading = page.getByText('Tech Stack');
     this.wantToLearnMoreHeading = page.getByText('Want to learn more?');
 
     // Tech stack skill items (skillObject embedded via serviceObject) — FOX2-42
